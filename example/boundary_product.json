@@ -1,0 +1,7 @@
+{
+  "name": "WUM0MGXFIN_20250140000_01D_05M_ORB.SP3",
+  "source": "ftp://igs.gnsswhu.cn/pub/gps/products/mgex/2349/WUM0MGXFIN_20250140000_01D_05M_ORB.SP3.gz",
+  "sha256": "ee259c3efc1b453fefe7f62f708617e3228baeee49a6f790525f725df5148914",
+  "purpose": "Post-evaluation orbit interpolation coverage for January 13, 2025",
+  "systems": ["G", "C", "E"]
+}

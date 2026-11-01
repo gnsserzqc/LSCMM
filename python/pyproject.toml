@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lscmm-automation"
+version = "0.4.0"
+description = "Cross-platform input preparation, multipath modeling and C++ correction orchestration"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6,<7", "unlzw3>=0.2,<0.3", "numpy>=1.24,<3", "scipy>=1.10,<2", "matplotlib>=3.7,<4"]
+
+[project.scripts]
+lscmm-py = "lscmm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lscmm*"]

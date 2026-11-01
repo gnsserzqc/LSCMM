@@ -1,0 +1,25 @@
+"""Readable output directories with atomic collision protection."""
+from datetime import datetime, timezone
+from pathlib import Path
+import re
+
+
+def create_directory(parent, label):
+    parent = Path(parent)
+    parent.mkdir(parents=True, exist_ok=True)
+    label = re.sub(r'[^A-Za-z0-9_-]', '_', label)[:120]
+    for index in range(1, 100000):
+        folder = parent / f'{label}_{index:03d}'
+        try:
+            folder.mkdir()
+            return folder
+        except FileExistsError:
+            continue
+    raise ValueError('Too many output directories for ' + label)
+
+
+def run_label(data):
+    baselines = '-'.join(b['name'] for b in data['baselines'])
+    systems = ''.join(data['project']['systems'])
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    return f'{baselines}_{systems}_{stamp}'
