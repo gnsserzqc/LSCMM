@@ -176,7 +176,7 @@ README 组织方式参考 [PRIDE PPP-AR](https://github.com/PrideLab/PRIDE-PPPAR
 
 GNSS multipath modeling, corrected processing and result analysis.
 
-**Authors:** 张奇超 · 田玉淼 · 刘志芳
+**Authors:** Zhang Qichao · Tina Yumiao · Liu Zhifang
 
 ## Overview
 
