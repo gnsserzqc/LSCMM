@@ -10,7 +10,7 @@ Linux 执行 `sh example/run.sh`。源码版先完成编译和 Python 依赖安�
 
 脚本使用本地 SP3/ANTEX 和观测头近似 XYZ，开启 offline，避免自动下载失败。
 这些坐标不是真值，分析时默认仍采用共享均值。完整一天训练的精确 ECVF 为 O(N²)，
-可能耗时较长；本示例未承诺完整真实数据精度验收已通过。
+可能耗时较长。验证范围：输入文件已检查，完整建模与改正流程的数值结果尚未验收。
 
 原始目录未改动。额外补充了武汉公开 FTP 的 2025-01-14 SP3，为最后一天的
 轨道插值提供后续覆盖；产品来源和 SHA256 见 boundary_product.json。
@@ -27,7 +27,7 @@ Place example/ at the project root. On Windows run example\run.bat; on Linux
 run sh example/run.sh. Build/install dependencies first for the source edition.
 The scripts use local SP3/ANTEX and approximate observation-header XYZ in offline
 mode. These coordinates are not ground truth. Exact ECVF on a full day may be costly.
-Full numerical acceptance of this example is not claimed.
+Input files have been checked; numerical validation of the complete modeling and correction workflow is pending.
 
 The original data directory is unchanged. A valid WHU January 14 SP3 was added
 for end-of-evaluation interpolation coverage; provenance is recorded separately.

@@ -2344,7 +2344,7 @@ namespace mgut
                 MGUT_THROW(e);
             }
 
-            const map<GTime, OrbitPEph>& dtable(satit->second); // SatelliteData
+            const map<GTime, OrbitPEph>& dtable(satit->second); // Epoch records for this satellite.
 
             
             if (dtable.size() < 10)
@@ -2702,7 +2702,7 @@ namespace mgut
             pvt.pos[2] = Y * sinI;
         }
 
-        // Compute satelliteVelocity
+        // Compute satellite velocity.
         dek = n * A / R;
         dlk = Sqrt(A * (1.0 - e * e) * (mu)) / (R * R);
         div = idot - 2.0e0 * dlk * (cic * sin2U - cis * cos2U);
@@ -2912,7 +2912,7 @@ namespace mgut
         return pvt;
     }
 
-    // useprecise ephemerisCompute satellitePositionandVelocity
+    // Compute satellite position and velocity from precise ephemerides.
     void computeSp3Pos(const GTime& t,
         const GNavSettings& settings,
         map<GTime, OrbitPEph>::const_iterator& it1,
@@ -2991,20 +2991,20 @@ namespace mgut
                     }
                     else
                     {
-                        // TD is this sigma related to 'err' in the Lagrange call?
+                        // TODO: Check whether these sigmas should use the interpolation error.
                         pvt.sigPos[i] = Rss(sigP[i][Nhi], sigP[i][Nlow]);
                         pvt.sigVel[i] = Rss(sigV[i][Nhi], sigV[i][Nlow]);
                         if (it1->second.acc[0] != 0.0 || it1->second.acc[1] != 0.0 || it1->second.acc[2] != 0.0)
                             pvt.sigAcc[i] = Rss(sigA[i][Nhi], sigA[i][Nlow]);
                     }
-                    // else Acc=sig_Acc=0   // TD can we do better?
+                    // Acceleration and its sigma remain zero when unavailable.
                 }
             }
             else
             { 
                 for (i = 0; i < 3; i++)
                 {
-                    // LagrangeinterpolationGet satellitePositionandVelocity
+                    // Interpolate position and derive velocity using Lagrange polynomials.
                     LagrangeInterpolation(times, P[i], dt, pvt.pos[i], pvt.vel[i]);
                     pvt.vel[i] *= 10000.; // km/sec -> dm/sec
                     if (it1 == it2)
@@ -3023,7 +3023,7 @@ namespace mgut
         pvt.vel *= 0.1;    // dm/s -> m/s
     }
 
-    // useprecise ephemerisCompute satelliteClock bias
+    // Compute satellite clock bias from precise ephemerides.
     void computeSp3Clk(const GTime& t,
         const GNavSettings& settings,
         map<GTime, OrbitPEph>::const_iterator& it1,
@@ -3122,7 +3122,7 @@ namespace mgut
                     pvt.sigClkBias = sig_biases[Nmatch];
                 else
                     pvt.sigClkBias = Rss(sig_biases[Nhi], sig_biases[Nlow]);
-                // TD ?
+                // TODO: Review the uncertainty model for this interpolation branch.
                 pvt.sigClkDrift = pvt.sigClkBias / (times[Nhi] - times[Nlow]);
             }
 
@@ -3159,7 +3159,7 @@ namespace mgut
                     pvt.clkAcc = (drifts[Nhi] - drifts[Nlow]) / (times[Nhi] - times[Nlow]);
                 }
 
-                // sigmas  TD is there a better way?
+                // TODO: Review the propagation of interpolation uncertainties.
                 pvt.sigClkAcc = pvt.sigClkDrift / (times[Nhi] - times[Nlow]);
             }
         }
@@ -3168,7 +3168,7 @@ namespace mgut
         pvt.clkDrift *= 1.0e-6; // microsec/sec -> sec/sec
     }
 
-    // usePrecise clock biasCompute satelliteClock bias
+    // Compute satellite clock bias from precise clock records.
     void computeRnxClk(const GTime& t,
         const GNavSettings& settings,
         map<GTime, ClkData>::const_iterator& it1,
@@ -3304,7 +3304,7 @@ namespace mgut
                     pvt.clkAcc = (drifts[Nhi] - drifts[Nlow]) / (times[Nhi] - times[Nlow]);
                 }
 
-                // sigmas  TD is there a better way?
+                // TODO: Review the propagation of interpolation uncertainties.
                 pvt.sigClkAcc = pvt.sigClkDrift / (times[Nhi] - times[Nlow]);
             }
         }
@@ -3312,7 +3312,7 @@ namespace mgut
 
     // ----------------------------------------------------------------------------------------------
 
-    // Compute satellitePVT
+    // Compute satellite position, velocity and clock corrections.
     Pvt computePvt(const GSat& sat,
         const GTime& t,
         const GNavData& navData,
@@ -3320,7 +3320,7 @@ namespace mgut
     {
         Pvt pvt;
 
-        if (!settings.useBrdc) // useprecise ephemeris
+        if (!settings.useBrdc) // Use precise ephemerides.
         {
             map<GTime, OrbitPEph>::const_iterator it1, it2, kt;
             if (findPEPH(navData.sp3Data, settings, sat, t, it1, it2))
@@ -3359,7 +3359,7 @@ namespace mgut
 
             if (findEPH(navData.brdcData, sat, t, it1))
             {
-                // Compute satellitepvt
+                // Compute satellite position, velocity and clock corrections.
                 if (sat.system != GSat::GLO && sat.system != GSat::SBS)
                 {
                     // GPS,GAL,BDS,QZS,IRN
@@ -3406,7 +3406,7 @@ namespace mgut
         return pvt;
     }
 
-    // Get satellitePvt
+    // Retrieve satellite position, velocity and clock corrections.
     Pvt GNav::getPvt(const GSat& sat, const GTime& t) const
     {
         try
@@ -3465,7 +3465,7 @@ namespace mgut
         }
     }
 
-    // Get satelliteDCB
+    // Retrieve the satellite differential code bias.
     double GNav::getDCB(const GSat& sat, const GTime& t, int type) const
     {
         if (navData.dcbData.empty())
@@ -3978,7 +3978,7 @@ namespace mgut
 
     }
 
-    // Get satellitePCO
+    // Retrieve the satellite phase-center offset.
     Triple GNav::getSatPCO(const GSat& sat, const GTime& time, const std::string& freq) const
     {
         Triple pco;
@@ -4171,7 +4171,7 @@ namespace mgut
         return pcv;
     }
 
-    // Get satellitePCV [UEN]
+    // Retrieve the satellite phase-center variation in the UEN frame.
     Triple GNav::getSatPCV(const GSat& sat, const GTime& time, const string& freq,
         double elevation, double azimuth, bool useAzi) const
     {

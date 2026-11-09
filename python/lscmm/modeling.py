@@ -39,7 +39,7 @@ def build_models(validated, *, runner=None, capability_reader=None, notify=None)
     backend = locate_backend(validated)
     capabilities = capability_reader(backend)
     if not capabilities.get("ecvf_file_prefix", False):
-        raise ProjectError("The selected backend is stale; rebuild it or set backend.executable to the new build-verify/bin/LSCMM executable")
+        raise ProjectError("The backend lacks the required ECVF interface; rebuild it or set backend.executable to a compatible LSCMM executable")
     modeling = mapping(data.get("modeling", {}), "modeling")
     settings = mapping(data.get("fit", {}), "fit")
     fit_options(settings)  # Fail before starting expensive C++ tasks.
