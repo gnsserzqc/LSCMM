@@ -34,8 +34,13 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 
 ## 安装
 
-源码版面向 Windows/Linux。Windows x64 即用版自带后端与 Python 环境，
-完整解压后运行 check.bat 即可检查运行环境。
+### 环境要求
+
+| 使用方式 | 用户需要准备的环境 |
+|---|---|
+| Windows 源码版 | Python 3.10+（含 pip）、CMake 3.16+、Ninja、支持 C++20 的 MinGW-w64；工具加入 PATH |
+| Linux 源码版 | Python 3.10+（含 pip）、CMake 3.16+、Ninja、支持 C++20 的 C++ 编译器及配套构建工具 |
+| Windows x64 即用版 | Windows x64；包内已包含后端和 Python 依赖，无需另外安装 Python 或编译器 |
 
 ### Windows 源码编译
 
@@ -43,15 +48,9 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 在项目目录打开 PowerShell：
 
 ```powershell
-.\scripts\build.bat 4
-py -3 -m venv .venv
-Test-Path .\.venv\Scripts\python.exe
-.\.venv\Scripts\python.exe -m pip install -e ./python
+.\setup.bat --jobs 4
 .\lscmm.bat --help
 ```
-
-Test-Path 必须返回 True。没有 py 时使用已确认的 Python 3.10+ 可执行文件。
-编译器和工具链从 PATH 自动查找。
 
 ### Linux 源码编译
 
@@ -59,15 +58,10 @@ Ubuntu/Debian 示例；较老发行版需要升级工具以满足版本要求：
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential cmake ninja-build python3 python3-venv python3-pip
-sh scripts/build.sh 4
-python3 -m venv .venv
-.venv/bin/python -m pip install -e ./python
+sudo apt-get install build-essential cmake ninja-build python3 python3-pip
+sh setup.sh --jobs 4
 sh lscmm.sh --help
 ```
-
-编译结果安装到 bin/。Windows 使用 BAT，Linux 使用 POSIX SH。
-两平台的二进制和 Python 环境不能互换。Linux 尚未实机验收。
 
 ## 快速开始
 
@@ -150,30 +144,6 @@ sh analyze.sh ./output/具体运行目录 --output ./comparison
 VRR 需追加 `--uncorrected ./baseline_residuals` 提供未改正残差，
 analyze 不会自动执行未改正基准解算。打开 comparison/report.html 查看 CSV 与柱状图。
 
-## 使用注意事项
-
-- 轨道、钟差使用武汉 FTP，失败后整批回退 CODE FTP；CODE DNS 仍有已知问题，不能保证成功。
-- 天线使用 IGS 官方 HTTPS 和归档回退，也可指定本地文件。
-- 默认天线为 igs20.atx，尚未实现从 CLK PCVS 字段自动选择模型。
-- SINEX 获取坐标失败时可回退 C++ SPP。
-- 精确 ECVF 样本对计算复杂度为 O(N²)，大样本可能耗时较长。
-- 当前自动化使用短命名观测流程，能力不等同于 PRIDE PPP-AR。
-- 完整真实数据 XYZ 精度和 Linux 实机运行尚未验收。
-
-## 最近更新
-
-2026-11-01：修复 SPP 插值边界崩溃，增加带标记 XYZ 输出、紧凑结果目录、
-jet 天空图、多系统多方法分析和 BAT/SH 入口。
-
-## 文档与反馈
-
-详见[脚本入口](docs/SCRIPTS.md)、[使用说明](docs/USAGE.md)及
-[Python 分析说明](python/README.md)。反馈问题时请提供命令、平台与工具版本、日志和
-可复现输入信息，不要提交账户密码或私密凭据。
-
-README 组织方式参考 [PRIDE PPP-AR](https://github.com/PrideLab/PRIDE-PPPAR)，
-不表示软件隶属、实现或许可证相同。第三方组件请遵守各自随附许可。
-
 ## 已发表论文
 
 本项目相关研究成果如下，引用时请根据实际采用的方法选择对应论文。
@@ -199,7 +169,7 @@ scheduling and analysis.
 
 ## Features
 
-- GPS (G), BDS (C) and Galileo (E), with explicit backend signal indices.
+- GPS (G), BDS (C) and Galileo (E).
 - Multiple training/evaluation days and system/method combinations.
 - Grid, simple moving average, least-squares collocation, weighted moving average and kriging corrections.
 - C++ empirical covariance/variogram computation and Python parameter fitting.
@@ -220,9 +190,13 @@ scheduling and analysis.
 
 ## Installation
 
-The source edition targets Windows and Linux. The Windows x64 ready-to-run edition
-includes the backend and Python runtime: extract it and run `check.bat` to verify
-the environment. Linux binaries are not currently provided.
+### Requirements
+
+| Edition | Required environment |
+|---|---|
+| Windows source | Python 3.10+ with pip, CMake 3.16+, Ninja and a C++20-capable MinGW-w64 toolchain on PATH |
+| Linux source | Python 3.10+ with pip, CMake 3.16+, Ninja and a C++20-capable compiler with build tools |
+| Windows x64 ready-to-run | Windows x64; the backend and Python dependencies are bundled, so no separate Python or compiler installation is required |
 
 ### Windows source build
 
@@ -230,15 +204,9 @@ Requirements: Python 3.10+, CMake 3.16+, Ninja and a C++20-capable MinGW-w64
 compiler, available on PATH. In PowerShell:
 
 ```powershell
-.\scripts\build.bat 4
-py -3 -m venv .venv
-Test-Path .\.venv\Scripts\python.exe
-.\.venv\Scripts\python.exe -m pip install -e ./python
+.\setup.bat --jobs 4
 .\lscmm.bat --help
 ```
-
-Test-Path must return True. If py is unavailable, use a verified Python 3.10+
-executable. The build script locates the compiler and tools on PATH.
 
 ### Linux source build
 
@@ -246,16 +214,10 @@ Ubuntu/Debian example; older distributions may require newer tool versions:
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential cmake ninja-build python3 python3-venv python3-pip
-sh scripts/build.sh 4
-python3 -m venv .venv
-.venv/bin/python -m pip install -e ./python
+sudo apt-get install build-essential cmake ninja-build python3 python3-pip
+sh setup.sh --jobs 4
 sh lscmm.sh --help
 ```
-
-Builds install the backend into bin/. Windows uses BAT; Linux uses POSIX SH.
-Binaries and Python environments are platform-specific. Linux execution has not
-yet been validated on a real Linux system.
 
 ## Quick start
 
@@ -336,27 +298,11 @@ Sky plots share a symmetric run-wide scale based on the maximum absolute residua
 sh analyze.sh ./output/RUN_DIRECTORY --output ./comparison
 ```
 
-The default reference is a shared mean: it measures stability, not ground-truth
-accuracy. Supply `--reference-xyz X Y Z` or `--sinex ./weekly.snx` for a reference.
+The default reference is a shared mean.
+Supply `--reference-xyz X Y Z` or `--sinex ./weekly.snx` for a reference.
 VRR requires separately supplied uncorrected residuals via
 `--uncorrected ./baseline_residuals`; analyze does not generate baseline solves.
 Open comparison/report.html for CSV tables and 600 dpi bar charts.
-
-## Important notes
-
-- Orbit/clock acquisition uses WHU FTP with CODE FTP batch fallback. CODE DNS
-  connectivity remains unresolved; fallback download is not guaranteed.
-- ANTEX uses official IGS HTTPS/archive sources; local products are supported.
-- The default ANTEX model is igs20.atx; automatic CLK PCVS model selection is not implemented.
-- SINEX coordinate resolution can fall back to C++ SPP.
-- Exact ECVF pair computation is O(N²) and may be expensive.
-- Current automation supports short-name observations. Capabilities differ from PRIDE PPP-AR.
-- Full real-data XYZ accuracy and Linux execution have not been accepted.
-
-## Recent changes
-
-2026-11-01: fixed the SPP interpolation boundary crash; added tagged XYZ positions,
-compact outputs, jet sky plots, multi-system/method analysis and BAT/SH entry points.
 
 ## Publications
 
@@ -365,12 +311,3 @@ Related published research is listed below. Please cite the paper corresponding 
 1. Tian, Y., Liu, Z., Lin, M. *et al.* Modelling and mitigation of GNSS multipath effects by least-squares collocation considering spatial autocorrelation. *Journal of Geodesy*, **97**, 37 (2023). https://doi.org/10.1007/s00190-023-01726-0
 2. Liu, Z., Tian, Y., Xiong, W., *et al.* A local filtering approach to mitigating the GNSS multipath effects in relative precise positioning considering the multipath spatial correlation. *Advances in Space Research*, **74**(6), 2709–2727 (2024).
 
-### Documentation and issue reports
-
-See [script entry points](docs/SCRIPTS.md), [usage](docs/USAGE.md) and
-[Python analysis documentation](python/README.md). For bug reports, include the
-command, platform/tool versions, logs and reproducible input details, but no credentials.
-
-README organization is inspired by [PRIDE PPP-AR](https://github.com/PrideLab/PRIDE-PPPAR).
-This does not imply shared affiliation, implementation or licensing. Observe all
-bundled third-party license notices.
