@@ -11,7 +11,7 @@ import json
 import math
 from pathlib import Path
 import re
-from uuid import uuid4
+from .output_names import create_directory, run_label
 
 SYSTEM_FOLDERS = {"G": "GPS", "C": "BDS", "E": "GAL"}
 METHODS = {"Grid", "SMA", "LSC", "WMA", "kriging"}
@@ -308,8 +308,7 @@ def resolve_inputs(validated, *, products_only=False, notify=None):
     """Resolve external inputs explicitly, keeping failure provenance on disk."""
     from .products import acquire_products, atomic_json
     from .coordinates import resolve_coordinates
-    folder = validated["output_root"] / "input_preparation" / uuid4().hex
-    folder.mkdir(parents=True, exist_ok=False)
+    folder = create_directory(validated["output_root"] / "input_preparation", run_label(validated['data']))
     try:
         acquire_products(validated, notify=notify)
         atomic_json(folder / "products_manifest.json", validated["products_manifest"])

@@ -23,3 +23,17 @@ def run_label(data):
     systems = ''.join(data['project']['systems'])
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     return f'{baselines}_{systems}_{stamp}'
+
+
+def temporary_file(parent, label, suffix):
+    """Reserve a readable temporary filename atomically for concurrent writers."""
+    parent = Path(parent)
+    for index in range(1, 100000):
+        path = parent / f'.{label}_{index:03d}{suffix}'
+        try:
+            with path.open('xb'):
+                pass
+            return path
+        except FileExistsError:
+            continue
+    raise ValueError('Too many temporary files for ' + label)

@@ -2,11 +2,18 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from lscmm.output_names import create_directory
+from lscmm.output_names import create_directory, temporary_file
 from lscmm.residual_sky import plot_residual_sky
 
 
 class OutputPresentationTests(unittest.TestCase):
+    def test_temporary_files_have_readable_unique_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = temporary_file(folder, 'run_state.json', '.tmp')
+            second = temporary_file(folder, 'run_state.json', '.tmp')
+            self.assertEqual(first.name, '.run_state.json_001.tmp')
+            self.assertEqual(second.name, '.run_state.json_002.tmp')
+            self.assertTrue(first.exists())
     def test_repeated_runs_use_sequence_without_overwrite(self):
         with tempfile.TemporaryDirectory() as folder:
             first = create_directory(folder, 'MATE_MAT1_G')

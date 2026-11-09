@@ -17,7 +17,7 @@ import statistics
 import time
 import urllib.parse
 import urllib.request
-from uuid import uuid4
+from .output_names import temporary_file
 
 from .project import ProjectError, json_text, mapping
 from .download_transport import open_with_retry, error_detail
@@ -44,7 +44,7 @@ def checksum(path):
 def atomic_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + "." + uuid4().hex + ".tmp")
+    temporary = temporary_file(path.parent, path.name, '.tmp')
     try:
         temporary.write_text(json_text(value), encoding="utf-8")
         os.replace(temporary, path)
@@ -249,8 +249,8 @@ class ProductCache:
             errors = []
             folder.mkdir(parents=True, exist_ok=True)
             for url in urls:
-                download = folder / ("." + uuid4().hex + ".download")
-                unpacked = folder / ("." + uuid4().hex + ".unpacked")
+                download = temporary_file(folder, name, '.download')
+                unpacked = temporary_file(folder, name, '.unpacked')
                 try:
                     safe_url(url)
                     self.notify(f"Downloading {kind}: {name} from {public_url(url)}")
@@ -374,7 +374,7 @@ def stage_products(root, records):
         source = Path(record["path"])
         target = directory / (record["sha256"][:12] + "_" + source.name)
         if not target.exists():
-            temporary = target.with_name("." + uuid4().hex + ".tmp")
+            temporary = temporary_file(target.parent, target.name, '.tmp')
             try:
                 # Independent snapshots remain stable if a manually supplied
                 # source file is later edited in place.

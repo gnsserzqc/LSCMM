@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "PYTHONHOME="
+if not defined LSCMM_PYTHON set "LSCMM_PYTHON=python"
 set "PYTHONPATH=%~dp0python"
-"%~dp0.venv\Scripts\python.exe" -m lscmm %*
+"%LSCMM_PYTHON%" -m lscmm %*
 exit /b %errorlevel%

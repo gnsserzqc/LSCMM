@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import statistics
 import subprocess
-from uuid import uuid4
+from .output_names import create_directory
 
 from .products import ProductCache, atomic_json, checksum, weekly_sinex_request
 from .project import ProjectError, clean_value, coordinate, mapping, resolve_path
@@ -165,8 +165,7 @@ def run_spp(validated, station, day, files, work_root, notify=None):
     if system not in validated["data"]["project"]["systems"] or type(frequency) is not int or frequency < 0:
         raise ProjectError("Invalid coordinates.spp_system/spp_frequency")
     executable = locate_backend(validated)
-    folder = Path(work_root) / (station + "_" + str(day) + "_" + uuid4().hex[:8])
-    folder.mkdir(parents=True)
+    folder = create_directory(work_root, station + "_" + str(day) + "_spp")
     output = folder / "output"
     output.mkdir()
     values = {"mode": "spp", "sp3Dir": backend["sp3_dir"], "antFile": backend["ant_file"],

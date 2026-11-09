@@ -117,6 +117,9 @@ backend.ecvf_timeout_seconds 默认 7200 秒，可按需设置。
 
 solve 默认启用紧凑结果目录；文件配置可设置 project.compact_output=true。
 output/RUN/{results,plots,models,logs,work} 为发布结果，内部执行缓存位于 product/work/RUN。
+输入准备、SPP 和任务重试目录使用有含义的名称及递增序号，不使用随机编号。
+临时文件同样使用文件用途和序号，操作完成后清理；产品快照/元数据中的确定性摘要
+仍用于校验和去重，它们不是随机标识。
 未启用紧凑布局的旧项目保留原目录。续算入口见发布目录的 work/resume.json。
 project.json 保留原始配置，parameters.json 保存实际参数，report.html 为结果索引。
 

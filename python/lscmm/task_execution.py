@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 import shutil
-from uuid import uuid4
+from .output_names import create_directory
 
 from .backend_runner import run_backend
 from .products import atomic_json
@@ -23,8 +23,7 @@ def execute_task(task, run_dir, previous=None, *, runner=run_backend, cancel_eve
         return dict(previous, resumed=True)
     if cancel_event is not None and cancel_event.is_set():
         raise ProjectError("Task cancelled before starting")
-    attempt = Path(run_dir) / "attempts" / task["id"] / uuid4().hex[:16]
-    attempt.mkdir(parents=True, exist_ok=False)
+    attempt = create_directory(Path(run_dir) / "attempts" / task["id"], "attempt")
     attempt_configuration = attempt / "task.conf"
     text = configuration.read_text(encoding="utf-8-sig")
     # Only outDir changes; absolute input paths and all scientific values remain intact.

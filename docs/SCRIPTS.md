@@ -2,8 +2,9 @@
 
 ## Windows：BAT
 
-源码编译：`scripts\build.bat 4`，需要工具在 PATH 中。
-源码版先安装 .venv 依赖；即用版自带 runtime，直接 `check.bat`。
+源码安装编译：`setup.bat --jobs 4`，需要工具在 PATH 中。
+--jobs 表示并行编译任务上限，默认 4；可用 setup.bat --help 查看参数说明。
+源码版使用已有 Python，不创建虚拟环境；即用版自带 runtime，直接 `check.bat`。
 
 编辑并执行 `process.bat` 进行解算。BAT 多行使用 `^`，不是 PowerShell 反引号：
 
@@ -25,9 +26,7 @@ PowerShell 调用本目录 BAT 时加 `./` 或 `.\` 前缀。
 ## Linux：POSIX SH
 
 ```sh
-sh scripts/build.sh 4
-python3 -m venv .venv
-.venv/bin/python -m pip install -e ./python
+sh setup.sh --jobs 4
 sh process.sh
 sh analyze.sh ./output/具体运行目录 --output ./comparison
 ```

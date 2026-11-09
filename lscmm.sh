@@ -2,4 +2,4 @@
 set -eu
 root="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 export PYTHONPATH="$root/python"
-exec "$root/.venv/bin/python" -m lscmm "$@"
+exec "${LSCMM_PYTHON:-python3}" -m lscmm "$@"
