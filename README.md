@@ -6,7 +6,8 @@ GNSS 多路径建模、改正解算与结果分析工具。
 
 ## 项目介绍
 
-LSCMM 使用训练观测建立单差多路径地图，对独立日期进行多路径改正解算。
+LSCMM 的全称为 Least squares collocation multipath mitigation（最小二乘配置多路径抑制）。
+软件使用训练观测建立单差多路径地图，对独立日期进行多路径改正解算。
 C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备、参数拟合、
 任务调度与结果分析。
 
@@ -14,12 +15,22 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 
 - 支持 GPS（G）、BDS（C）、Galileo（E），
 - 支持多日建模、多日解算和多系统、多方法组合。
-- 支持 Grid、SMA、LSC、WMA、kriging 多路径改正。
+- 支持格网、简单移动平均、最小二乘配置、加权移动平均和克里金多路径改正方法。
 - C++ 计算经验协方差和变异函数，Python 自动拟合参数。
 - 准备精密产品，两站坐标支持手动 XYZ、SINEX 周解或 SPP。
 - 输出改正双差残差、流动站 ECEF XYZ 和运行报告。
 - 紧凑结果目录，600 dpi jet 色带天空图。
 - 多系统、多方法位置与残差分析，输出 CSV 和 600 dpi 柱状图。
+
+### 改正方法
+
+| 命令参数 | 中文名称 | 英文名称 |
+|---|---|---|
+| Grid | 格网方法 | Grid method |
+| SMA | 简单移动平均方法 | Simple moving average |
+| LSC | 最小二乘配置方法 | Least-squares collocation |
+| WMA | 加权移动平均方法 | Weighted moving average |
+| kriging | 克里金方法 | Kriging |
 
 ## 安装
 
@@ -180,7 +191,8 @@ GNSS multipath modeling, corrected processing and result analysis.
 
 ## Overview
 
-LSCMM builds single-difference multipath maps from training observations and applies
+LSCMM stands for Least squares collocation multipath mitigation.
+It builds single-difference multipath maps from training observations and applies
 them to separate evaluation dates. C++ performs GNSS processing and empirical
 covariance computation; Python handles input preparation, model fitting, task
 scheduling and analysis.
@@ -189,12 +201,22 @@ scheduling and analysis.
 
 - GPS (G), BDS (C) and Galileo (E), with explicit backend signal indices.
 - Multiple training/evaluation days and system/method combinations.
-- Grid, SMA, LSC, WMA and kriging corrections.
+- Grid, simple moving average, least-squares collocation, weighted moving average and kriging corrections.
 - C++ empirical covariance/variogram computation and Python parameter fitting.
 - Precise-product preparation and station coordinates from manual XYZ, SINEX or SPP.
 - Corrected double-difference residuals and rover ECEF XYZ positions.
 - Compact published outputs, 600 dpi jet sky plots and HTML reports.
 - Position/residual comparisons, CSV statistics and 600 dpi bar charts.
+
+### Correction methods
+
+| Command value | Method |
+|---|---|
+| Grid | Grid method |
+| SMA | Simple moving average |
+| LSC | Least-squares collocation |
+| WMA | Weighted moving average |
+| kriging | Kriging |
 
 ## Installation
 
