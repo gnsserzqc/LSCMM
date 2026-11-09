@@ -12,7 +12,7 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 
 ## 主要功能
 
-- 支持 GPS（G）、BDS（C）、Galileo（E），按后端信号索引选择频点。
+- 支持 GPS（G）、BDS（C）、Galileo（E），
 - 支持多日建模、多日解算和多系统、多方法组合。
 - 支持 Grid、SMA、LSC、WMA、kriging 多路径改正。
 - C++ 计算经验协方差和变异函数，Python 自动拟合参数。
@@ -24,7 +24,7 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 ## 安装
 
 源码版面向 Windows/Linux。Windows x64 即用版自带后端与 Python 环境，
-完整解压后运行 check.bat 即可检查运行环境。目前不提供 Linux 即用版。
+完整解压后运行 check.bat 即可检查运行环境。
 
 ### Windows 源码编译
 
@@ -134,7 +134,7 @@ jobs 限制最终改正进程数量，不表示所有步骤并行。
 sh analyze.sh ./output/具体运行目录 --output ./comparison
 ```
 
-默认使用共享平均坐标，只表示稳定性，不称为真值精度。
+默认使用共享平均坐标。
 可追加 `--reference-xyz X Y Z` 或 `--sinex ./weekly.snx` 设置参考。
 VRR 需追加 `--uncorrected ./baseline_residuals` 提供未改正残差，
 analyze 不会自动执行未改正基准解算。打开 comparison/report.html 查看 CSV 与柱状图。
