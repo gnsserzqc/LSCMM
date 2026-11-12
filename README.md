@@ -32,7 +32,16 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 | WMA | 加权移动平均方法 | Weighted moving average |
 | kriging | 克里金方法 | Kriging |
 
-## 安装
+## 下载与使用
+
+当前版本：[v0.1.0-beta.4](https://github.com/GNSSwhite/LSCMM/releases/tag/v0.1.0-beta.4)。
+请根据使用方式选择附件，并完整解压；Windows 建议使用较短目录。
+
+| 下载附件 | 适用情况 |
+|---|---|
+| [源码版：LSCMM-v0.1.0-beta.4-source.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Windows/Linux，自行编译；包含 C++、Python 脚本和示例数据 |
+| [Windows 即用版：LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64，包含已编译后端、Python 运行环境、依赖和示例数据 |
+| [SHA256SUMS-beta4.txt](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | 下载文件的 SHA-256 校验值 |
 
 ### 环境要求
 
@@ -42,7 +51,22 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 | Linux 源码版 | Python 3.10+（含 pip）、CMake 3.16+、Ninja、支持 C++20 的 C++ 编译器及配套构建工具 |
 | Windows x64 即用版 | Windows x64；包内已包含后端和 Python 依赖，无需另外安装 Python 或编译器 |
 
-### Windows 源码编译
+### Windows 即用版
+
+下载并完整解压 **windows-x86_64.zip**，在解压后的项目根目录打开 CMD 或 PowerShell：
+
+```bat
+.\check.bat
+.\lscmm.bat solve --help
+.\example\run.bat
+```
+
+`check.bat` 检查内置 Python 依赖和后端，`example\run.bat` 运行完整示例。
+无需安装 Python、编译器，也不需要运行 `setup.bat`。
+完成后打开 `example/output/本次运行/report.html`。
+处理自己的数据时，使用下文的 `solve` 命令，或修改 `process.bat` 中的输入参数。
+
+### 源码版：Windows
 
 安装 Python 3.10+、CMake 3.16+、Ninja 和支持 C++20 的 MinGW-w64，加入 PATH。
 在项目目录打开 PowerShell：
@@ -50,9 +74,13 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 ```powershell
 .\setup.bat --jobs 4
 .\lscmm.bat --help
+.\example\run.bat
 ```
 
-### Linux 源码编译
+`setup.bat` 安装 Python 依赖并编译后端；`--jobs 4` 表示最多 4 个并行编译任务。
+此处使用用户已有的 Python，需能通过 pip 安装依赖。
+
+### 源码版：Linux
 
 Ubuntu/Debian 示例；较老发行版需要升级工具以满足版本要求：
 
@@ -61,14 +89,19 @@ sudo apt-get update
 sudo apt-get install build-essential cmake ninja-build python3 python3-pip
 sh setup.sh --jobs 4
 sh lscmm.sh --help
+sh example/run.sh
 ```
+
+`setup.sh` 安装 Python 依赖并编译后端，`--jobs` 的含义同上。
+如果发行版不允许向系统 Python 安装包，请通过 `LSCMM_PYTHON` 选择允许安装依赖的 Python，
+不要使用 sudo pip 或强制覆盖系统环境。Linux 使用源码版，不提供即用附件。
 
 ## 快速开始
 
 ### 内置数据示例
 
-源码包已包含 `example/data/obs`、`example/data/sp3` 和 `example/data/ant`。
-完成上述源码编译与 Python 安装后，在项目根目录运行：
+两个下载包均包含 `example/data/obs`、`example/data/sp3` 和 `example/data/ant`。
+源码版先完成 setup；Windows 即用版先运行 check。在项目根目录执行：
 
 ```text
 .\example\run.bat
@@ -81,7 +114,12 @@ sh example/run.sh
 示例使用 MATE/MAT1：2025-01-10 建图，2025-01-11 至 13 日解算。
 默认使用本地产品和观测头近似坐标，不联网获取输入；坐标不作为真值。
 示例结果保存在 example/output/，内部缓存保存在 example/product/。
-更多说明见 [example/README.md](example/README.md)。示例尚未完成全流程数值验收。
+更多说明见 [example/README.md](example/README.md)。
+Windows 源码版与即用版均已完成该示例：六个改正任务成功，输出三天残差、
+每天 2880 个历元的 ECEF XYZ 和 600 dpi 天空图。
+此验证确认流程和输出有效，不代表对真值的精度验收；本次未重新验证 Linux 完整算例或在线下载。
+
+### 使用自己的观测数据
 
 将两站短命名观测放入 data/，如 mate0020.24o、mat10020.24o。
 每个日期必须有两站配对数据。请将示例中的目录、测站和日期替换为实际值。
@@ -188,7 +226,16 @@ scheduling and analysis.
 | WMA | Weighted moving average |
 | kriging | Kriging |
 
-## Installation
+## Download and usage
+
+Current release: [v0.1.0-beta.4](https://github.com/GNSSwhite/LSCMM/releases/tag/v0.1.0-beta.4).
+Choose an archive below and extract it completely. Use a short path on Windows.
+
+| Download | Intended use |
+|---|---|
+| [Source: LSCMM-v0.1.0-beta.4-source.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Build on Windows/Linux; includes C++, Python scripts and example data |
+| [Windows ready-to-run: LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64; includes the compiled backend, Python runtime, dependencies and example data |
+| [SHA256SUMS-beta4.txt](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | SHA-256 checksums for the release archives |
 
 ### Requirements
 
@@ -198,7 +245,23 @@ scheduling and analysis.
 | Linux source | Python 3.10+ with pip, CMake 3.16+, Ninja and a C++20-capable compiler with build tools |
 | Windows x64 ready-to-run | Windows x64; the backend and Python dependencies are bundled, so no separate Python or compiler installation is required |
 
-### Windows source build
+### Windows ready-to-run edition
+
+Download and fully extract **windows-x86_64.zip**, then open CMD or PowerShell
+in the extracted project root:
+
+```bat
+.\check.bat
+.\lscmm.bat solve --help
+.\example\run.bat
+```
+
+`check.bat` checks the bundled dependencies and backend; `example\run.bat`
+runs the complete example. No separate Python/compiler installation or setup
+command is needed. Open `example/output/RUN/report.html` after completion.
+For your own data, use the `solve` command below or edit `process.bat`.
+
+### Source edition: Windows
 
 Requirements: Python 3.10+, CMake 3.16+, Ninja and a C++20-capable MinGW-w64
 compiler, available on PATH. In PowerShell:
@@ -206,9 +269,14 @@ compiler, available on PATH. In PowerShell:
 ```powershell
 .\setup.bat --jobs 4
 .\lscmm.bat --help
+.\example\run.bat
 ```
 
-### Linux source build
+`setup.bat` installs Python dependencies and builds the backend. `--jobs 4`
+limits parallel compilation to four tasks. The selected Python installation
+must allow dependency installation with pip.
+
+### Source edition: Linux
 
 Ubuntu/Debian example; older distributions may require newer tool versions:
 
@@ -217,14 +285,21 @@ sudo apt-get update
 sudo apt-get install build-essential cmake ninja-build python3 python3-pip
 sh setup.sh --jobs 4
 sh lscmm.sh --help
+sh example/run.sh
 ```
+
+`setup.sh` installs Python dependencies and builds the backend; `--jobs` has
+the same meaning as above. If your distribution protects system Python, select
+a writable Python installation with `LSCMM_PYTHON` rather than using sudo pip or
+overriding system protections. Linux is distributed as source, not a ready-to-run archive.
 
 ## Quick start
 
 ### Included example
 
-Source packages include observations, precise orbits and ANTEX under example/data/.
-After building the backend and installing Python dependencies, run from the project root:
+Both archives include observations, precise orbits and ANTEX under example/data/.
+Run setup for the source edition or check for the Windows ready-to-run edition,
+then execute from the project root:
 
 ```text
 .\example\run.bat
@@ -238,7 +313,12 @@ The MATE/MAT1 example trains on January 10, 2025 and evaluates January 11–13.
 It uses local products and approximate observation-header coordinates in offline mode;
 these coordinates are not ground truth. Published results go to example/output/;
 execution caches go to example/product/. See [example instructions](example/README.md).
-Full numerical acceptance of the included example is not claimed.
+Both Windows editions passed the full example: six correction tasks, three days
+of residuals, 2880 ECEF XYZ epochs per day and 600 dpi sky plots.
+This verifies workflow completion and valid output, not accuracy against ground truth.
+The full Linux example and online downloading were not retested in this verification.
+
+### Processing your own observations
 
 Place paired short-name observations in data/, for example mate0020.24o and
 mat10020.24o. Both stations must have data on every selected date. Replace the
