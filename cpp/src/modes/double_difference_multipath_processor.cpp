@@ -16,7 +16,9 @@ int DoubleDifferenceMultipathProcessor::Solve() {
 
     const auto plan = buildRemParameterPlan(multipath_method_, multipath_output_directory_, d0s, correlation_distance_strings_, ranges, angular_range_strings_);
     for (const auto& variant : plan) {
-        makeDir(variant.outputDirectory);
+        if (!makeDir(variant.outputDirectory)) {
+            throw std::runtime_error("Cannot create output directory: " + variant.outputDirectory);
+        }
         for (size_t baseline = 0; baseline < rover_observation_files_.size(); ++baseline) {
             string opath[2] = {rover_observation_files_[baseline], reference_observation_files_[baseline]};
             const string outf = variant.outputDirectory + output_files_[baseline];
@@ -74,6 +76,7 @@ void DoubleDifferenceMultipathProcessor::SolveOneBaseline(string opath[2], Tripl
 
     // Residual output file
     fstream mp(outp, ios_base::out);
+    if (!mp) throw std::runtime_error("Cannot open residual output: " + outp);
     mp << fixed << setprecision(16);
 
     GType preType = ProcessBase::freset.preFitCarrierType;

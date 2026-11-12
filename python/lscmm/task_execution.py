@@ -23,7 +23,12 @@ def execute_task(task, run_dir, previous=None, *, runner=run_backend, cancel_eve
         return dict(previous, resumed=True)
     if cancel_event is not None and cancel_event.is_set():
         raise ProjectError("Task cancelled before starting")
-    attempt = create_directory(Path(run_dir) / "attempts" / task["id"], "attempt")
+    # Human-readable task IDs remain in manifests; short sequential workspace
+    # names leave room for native method/parameter paths on Windows.
+    if task.get('work_name'):
+        attempt = create_directory(Path(run_dir) / 'attempts', task['work_name'])
+    else:
+        attempt = create_directory(Path(run_dir) / "attempts" / task["id"], "attempt")
     attempt_configuration = attempt / "task.conf"
     text = configuration.read_text(encoding="utf-8-sig")
     # Only outDir changes; absolute input paths and all scientific values remain intact.

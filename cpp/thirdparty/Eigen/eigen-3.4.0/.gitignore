@@ -8,8 +8,10 @@ save
 *.old
 *.gmo
 *.qm
-core
-core.*
+# Core is an Eigen header and source directory, not a crash dump.
+# Use explicit dump suffixes so Windows ignoreCase cannot hide Eigen/Core.
+*.core
+*.core.*
 *.bak
 *~
 *build*

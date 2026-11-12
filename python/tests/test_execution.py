@@ -7,12 +7,28 @@ from execution_fixture import ExecutionFixture
 from lscmm.backend_runner import run_backend
 from lscmm.products import checksum
 from lscmm.project import ProjectError
+from lscmm.task_plan import prepare_project
 from lscmm.result_files import inspect_table, outputs_unchanged, record_outputs
 from lscmm.task_execution import execute_task
 from lscmm.task_inputs import describe_task, snapshot
 
 
 class ExecutionTests(ExecutionFixture, unittest.TestCase):
+    def test_compact_plan_does_not_repeat_long_run_label(self):
+        self.data["project"]["compact_output"] = True
+        folder = prepare_project(self.validate())
+        self.assertTrue(folder.name.startswith("run_"))
+        self.assertLess(len(folder.name), 12)
+
+    def test_attempt_uses_short_sequential_workspace_name(self):
+        task = self.plan["tasks"][0]
+        self.assertEqual(task["work_name"], "task_001")
+        result = execute_task(task, self.folder, runner=self.runner)
+        attempt = Path(result["attempt"])
+        self.assertEqual(attempt.parent, self.folder / "attempts")
+        self.assertTrue(attempt.name.startswith("task_001_"))
+        self.assertNotIn(task["id"], attempt.parts)
+
     def test_native_layout_preserves_parameter_literals(self):
         task = self.plan["tasks"][1]
         path = Path(task["configuration"])

@@ -16,7 +16,8 @@ def prepare_project(validated):
     data = validated["data"]
     if any(row.get("auto_fit", False) for row in data["parameters"]):
         raise ProjectError("Automatic parameters are not fitted yet; run the model command first")
-    run_dir = create_directory(validated["output_root"] / "runs", run_label(data))
+    compact = data['project'].get('compact_output', False)
+    run_dir = create_directory(validated["output_root"] / "runs", 'run' if compact else run_label(data))
     run_id = run_dir.name
     validated["product_dir"].mkdir(parents=True, exist_ok=True)
     tasks = []
@@ -30,6 +31,7 @@ def prepare_project(validated):
         conf.parent.mkdir(exist_ok=True)
         conf.write_text(text, encoding="utf-8")
         tasks.append({"id": identifier, "state": "prepared", "depends_on": dependencies,
+                      "work_name": f"task_{len(tasks) + 1:03d}",
                       "configuration": str(conf),
                       "configuration_sha256": hashlib.sha256(text.encode()).hexdigest(),
                       "timeout_seconds": backend.get("timeout_seconds", 3600),
