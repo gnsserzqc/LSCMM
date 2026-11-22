@@ -1,5 +1,5 @@
 """Readable output directories with atomic collision protection."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
 
@@ -21,7 +21,8 @@ def create_directory(parent, label):
 def run_label(data):
     baselines = '-'.join(b['name'] for b in data['baselines'])
     systems = ''.join(data['project']['systems'])
-    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    beijing_time = timezone(timedelta(hours=8))
+    stamp = datetime.now(beijing_time).strftime('%Y-%m-%d_%H-%M-%S')
     return f'{baselines}_{systems}_{stamp}'
 
 
