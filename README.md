@@ -34,14 +34,14 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 
 ## 下载与使用
 
-预发布版本：[v0.1.0-beta.4](https://github.com/gnsserzqc/LSCMM/releases/tag/v0.1.0-beta.4)。
+正式版本：[v0.1.0](https://github.com/gnsserzqc/LSCMM/releases/tag/v0.1.0)。
 请根据使用方式选择附件，并完整解压；Windows 建议使用较短目录。
 
 | 下载附件 | 适用情况 |
 |---|---|
-| [源码版：LSCMM-v0.1.0-beta.4-source.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Windows/Linux，自行编译；包含 C++、Python 脚本和示例数据 |
-| [Windows 即用版：LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64，包含已编译后端、Python 运行环境、依赖和示例数据 |
-| [SHA256SUMS-beta4.txt](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | 下载文件的 SHA-256 校验值 |
+| [源码版：LSCMM-v0.1.0-source.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0/LSCMM-v0.1.0-source.zip) | Windows/Linux，自行编译；包含 C++、Python 脚本和示例数据 |
+| [Windows 即用版：LSCMM-v0.1.0-windows-x86_64.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0/LSCMM-v0.1.0-windows-x86_64.zip) | Windows x64，包含已编译后端、Python 运行环境、依赖和示例数据 |
+| [SHA256SUMS.txt](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0/SHA256SUMS.txt) | 下载文件的 SHA-256 校验值 |
 
 ### 环境要求
 
@@ -228,14 +228,14 @@ scheduling and analysis.
 
 ## Download and usage
 
-Pre-release: [v0.1.0-beta.4](https://github.com/gnsserzqc/LSCMM/releases/tag/v0.1.0-beta.4).
+Stable release: [v0.1.0](https://github.com/gnsserzqc/LSCMM/releases/tag/v0.1.0).
 Choose an archive below and extract it completely. Use a short path on Windows.
 
 | Download | Intended use |
 |---|---|
-| [Source: LSCMM-v0.1.0-beta.4-source.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Build on Windows/Linux; includes C++, Python scripts and example data |
-| [Windows ready-to-run: LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64; includes the compiled backend, Python runtime, dependencies and example data |
-| [SHA256SUMS-beta4.txt](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | SHA-256 checksums for the release archives |
+| [Source: LSCMM-v0.1.0-source.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0/LSCMM-v0.1.0-source.zip) | Build on Windows/Linux; includes C++, Python scripts and example data |
+| [Windows ready-to-run: LSCMM-v0.1.0-windows-x86_64.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0/LSCMM-v0.1.0-windows-x86_64.zip) | Windows x64; includes the compiled backend, Python runtime, dependencies and example data |
+| [SHA256SUMS.txt](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0/SHA256SUMS.txt) | SHA-256 checksums for the release archives |
 
 ### Requirements
 
