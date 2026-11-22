@@ -13,11 +13,11 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 
 ## 主要功能
 
-- 支持 GPS（G）、BDS（C）、Galileo（E），
+- 支持 GPS（G）、北斗（C）和 Galileo（E）。
 - 支持多日建模、多日解算和多系统、多方法组合。
 - 支持格网、简单移动平均、最小二乘配置、加权移动平均和克里金多路径改正方法。
 - C++ 计算经验协方差和变异函数，Python 自动拟合参数。
-- 准备精密产品，两站坐标支持手动 XYZ、SINEX 周解或 SPP。
+- 支持准备精密产品；两站坐标可手动指定，或通过 SINEX 周解、单点定位（SPP）获取。
 - 输出改正双差残差、流动站 ECEF XYZ 和运行报告。
 - 紧凑结果目录，600 dpi jet 色带天空图。
 - 多系统、多方法位置与残差分析，输出 CSV 和 600 dpi 柱状图。
@@ -34,14 +34,14 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 
 ## 下载与使用
 
-当前版本：[v0.1.0-beta.4](https://github.com/GNSSwhite/LSCMM/releases/tag/v0.1.0-beta.4)。
+预发布版本：[v0.1.0-beta.4](https://github.com/gnsserzqc/LSCMM/releases/tag/v0.1.0-beta.4)。
 请根据使用方式选择附件，并完整解压；Windows 建议使用较短目录。
 
 | 下载附件 | 适用情况 |
 |---|---|
-| [源码版：LSCMM-v0.1.0-beta.4-source.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Windows/Linux，自行编译；包含 C++、Python 脚本和示例数据 |
-| [Windows 即用版：LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64，包含已编译后端、Python 运行环境、依赖和示例数据 |
-| [SHA256SUMS-beta4.txt](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | 下载文件的 SHA-256 校验值 |
+| [源码版：LSCMM-v0.1.0-beta.4-source.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Windows/Linux，自行编译；包含 C++、Python 脚本和示例数据 |
+| [Windows 即用版：LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64，包含已编译后端、Python 运行环境、依赖和示例数据 |
+| [SHA256SUMS-beta4.txt](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | 下载文件的 SHA-256 校验值 |
 
 ### 环境要求
 
@@ -114,7 +114,7 @@ sh example/run.sh
 示例使用 MATE/MAT1：2025-01-10 建图，2025-01-11 至 13 日解算。
 默认使用本地产品和观测头近似坐标，不联网获取输入；坐标不作为真值。
 示例结果保存在 example/output/，内部缓存保存在 example/product/。
-更多说明见 [example/README.md](example/README.md)。
+安装、算例参数和结果文件说明见 [中文版用户说明书](doc/%E8%AF%B4%E6%98%8E%E4%B9%A6_ZH.docx)。
 Windows 源码版与即用版均已完成该示例：六个改正任务成功，输出三天残差、
 每天 2880 个历元的 ECEF XYZ 和 600 dpi 天空图。
 此验证确认流程和输出有效，不代表对真值的精度验收；本次未重新验证 Linux 完整算例或在线下载。
@@ -143,7 +143,7 @@ sh lscmm.sh solve \
 
 示例用 1 月 2、3 日建图，计算 1 月 4 日。建模和解算日期不能重叠。
 `--systems G,C,E --methods LSC,WMA,kriging` 可运行组合任务。
-jobs 限制最终改正进程数量，不表示所有步骤并行。
+解算命令中的 `--jobs` 限制并行改正任务数，不控制其他处理阶段。
 信号索引以 `bin/LSCMM[.exe] --capabilities` 为准。
 
 本地产品参数：`--sp3-dir ./sp3 --ant-file ./ant/igs20.atx`。
@@ -177,7 +177,7 @@ jobs 限制最终改正进程数量，不表示所有步骤并行。
 sh analyze.sh ./output/具体运行目录 --output ./comparison
 ```
 
-默认使用共享平均坐标。
+默认以共享平均坐标为参考，所得统计量反映坐标离散程度，不代表相对真值的定位精度。
 可追加 `--reference-xyz X Y Z` 或 `--sinex ./weekly.snx` 设置参考。
 VRR 需追加 `--uncorrected ./baseline_residuals` 提供未改正残差，
 analyze 不会自动执行未改正基准解算。打开 comparison/report.html 查看 CSV 与柱状图。
@@ -193,7 +193,7 @@ analyze 不会自动执行未改正基准解算。打开 comparison/report.html 
 
 # LSCMM
 
-GNSS multipath modeling, corrected processing and result analysis.
+GNSS multipath modelling, correction and result analysis for relative positioning.
 
 **Authors:** Zhang Qichao · Tina Yumiao · Liu Zhifang
 
@@ -228,14 +228,14 @@ scheduling and analysis.
 
 ## Download and usage
 
-Current release: [v0.1.0-beta.4](https://github.com/GNSSwhite/LSCMM/releases/tag/v0.1.0-beta.4).
+Pre-release: [v0.1.0-beta.4](https://github.com/gnsserzqc/LSCMM/releases/tag/v0.1.0-beta.4).
 Choose an archive below and extract it completely. Use a short path on Windows.
 
 | Download | Intended use |
 |---|---|
-| [Source: LSCMM-v0.1.0-beta.4-source.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Build on Windows/Linux; includes C++, Python scripts and example data |
-| [Windows ready-to-run: LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64; includes the compiled backend, Python runtime, dependencies and example data |
-| [SHA256SUMS-beta4.txt](https://github.com/GNSSwhite/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | SHA-256 checksums for the release archives |
+| [Source: LSCMM-v0.1.0-beta.4-source.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-source.zip) | Build on Windows/Linux; includes C++, Python scripts and example data |
+| [Windows ready-to-run: LSCMM-v0.1.0-beta.4-windows-x86_64.zip](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/LSCMM-v0.1.0-beta.4-windows-x86_64.zip) | Windows x64; includes the compiled backend, Python runtime, dependencies and example data |
+| [SHA256SUMS-beta4.txt](https://github.com/gnsserzqc/LSCMM/releases/download/v0.1.0-beta.4/SHA256SUMS-beta4.txt) | SHA-256 checksums for the release archives |
 
 ### Requirements
 
@@ -312,7 +312,7 @@ sh example/run.sh
 The MATE/MAT1 example trains on January 10, 2025 and evaluates January 11–13.
 It uses local products and approximate observation-header coordinates in offline mode;
 these coordinates are not ground truth. Published results go to example/output/;
-execution caches go to example/product/. See [example instructions](example/README.md).
+execution caches go to example/product/. See the [English user manual](doc/%E8%AF%B4%E6%98%8E%E4%B9%A6_EN.docx) for installation, example settings and output formats.
 Both Windows editions passed the full example: six correction tasks, three days
 of residuals, 2880 ECEF XYZ epochs per day and 600 dpi sky plots.
 This verifies workflow completion and valid output, not accuracy against ground truth.
@@ -343,7 +343,7 @@ sh lscmm.sh solve \
 
 The example trains on January 2–3 and evaluates January 4. Training/evaluation
 dates must not overlap. Use `--systems G,C,E --methods LSC,WMA,kriging` for task
-combinations. Jobs limits concurrent correction processes, not every pipeline stage.
+combinations. The solve option `--jobs` limits concurrent correction tasks, not every pipeline stage.
 Signal indices are defined by `bin/LSCMM[.exe] --capabilities`.
 
 Optional local inputs: `--sp3-dir ./sp3 --ant-file ./ant/igs20.atx`.
@@ -378,7 +378,7 @@ Sky plots share a symmetric run-wide scale based on the maximum absolute residua
 sh analyze.sh ./output/RUN_DIRECTORY --output ./comparison
 ```
 
-The default reference is a shared mean.
+The default reference is the shared mean. The resulting statistics describe coordinate dispersion, not accuracy against ground truth.
 Supply `--reference-xyz X Y Z` or `--sinex ./weekly.snx` for a reference.
 VRR requires separately supplied uncorrected residuals via
 `--uncorrected ./baseline_residuals`; analyze does not generate baseline solves.
