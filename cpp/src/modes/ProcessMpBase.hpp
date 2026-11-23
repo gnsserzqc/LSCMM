@@ -4,6 +4,7 @@
 // Eigen
 #include <Dense>
 #include <Cholesky>
+#include <QR>
 
 using namespace std;
 using namespace mgut;
@@ -224,7 +225,8 @@ public:
         for (int i = 0; i < np + 1; i++) {
             for (int j = 0; j < np + 1; j++) {
                 if (i < np && j < np)
-                    A(i, j) = compSemiVar(points[i], points[j]);
+                    // An observation has zero semivariance with itself.
+                    A(i, j) = (i == j) ? 0.0 : compSemiVar(points[i], points[j]);
                 else {
                     if ((i == np && j < np) || (i < np && j == np))
                         A(i, j) = 1.0;
@@ -236,7 +238,16 @@ public:
                 R(i) = 1;
         }
 
-        VectorXd lam = A.inverse() * R;
+        if (!A.allFinite() || !R.allFinite())
+            return 0.0;
+
+        ColPivHouseholderQR<MatrixXd> solver(A);
+        if (solver.rank() != A.cols())
+            return 0.0;
+
+        const VectorXd lam = solver.solve(R);
+        if (!lam.allFinite())
+            return 0.0;
 
         double mp(0);
         for (int i = 0; i < np; i++) {
