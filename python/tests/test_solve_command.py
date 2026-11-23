@@ -19,12 +19,18 @@ class SolveCommandTests(unittest.TestCase):
                                   "--evaluation-dates", "2024-01-04", *extra])
 
     def test_task_product_and_method_specific_fitting(self):
-        document = make_project(self.arguments("--systems", "G,C,E", "--methods", "LSC,SMA,Grid,kriging"))
+        document = make_project(self.arguments("--systems", "G,C,E", "--methods", "LSC,SMA,Grid,WMA"))
         self.assertEqual(len(document["parameters"]), 12)
         for row in document["parameters"]:
-            self.assertEqual(row["auto_fit"], row["method"] in {"LSC", "WMA", "kriging"})
+            self.assertEqual(row["auto_fit"], row["method"] in {"LSC", "WMA"})
         self.assertTrue(document["modeling"]["exclude_bds_geo"])
         self.assertEqual(document["baselines"][0]["name"], "MATE_MAT1")
+
+    def test_kriging_is_disabled(self):
+        with self.assertRaisesRegex(ValueError, "Kriging is disabled"):
+            make_project(self.arguments("--methods", "LSC,kriging"))
+        self.assertEqual(main(["fit-variogram", "unused.out", "--statistics",
+                               "unused.json", "--output", "unused"]), 2)
 
     def test_paths_coordinates_and_local_products(self):
         document = make_project(self.arguments("--backend", "bin/LSCMM.exe", "--sp3-dir", "sp3",

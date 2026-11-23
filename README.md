@@ -30,7 +30,10 @@ C++ 负责核心 GNSS 解算和经验协方差计算；Python 负责输入准备
 | SMA | 简单移动平均方法 | Simple moving average |
 | LSC | 最小二乘配置方法 | Least-squares collocation |
 | WMA | 加权移动平均方法 | Weighted moving average |
-| kriging | 克里金方法 | Kriging |
+| kriging | 克里金方法（TODO，暂不可用） | Kriging (disabled) |
+
+克里金改正和 `fit-variogram` 命令暂不开放。旧项目、批处理脚本和配置中请移除
+`kriging`，或改用有效方法并重新准备对应参数和任务。
 
 ## 下载与使用
 
@@ -142,7 +145,7 @@ sh lscmm.sh solve \
 ```
 
 示例用 1 月 2、3 日建图，计算 1 月 4 日。建模和解算日期不能重叠。
-`--systems G,C,E --methods LSC,WMA,kriging` 可运行组合任务。
+`--systems G,C,E --methods LSC,WMA` 可运行组合任务。
 解算命令中的 `--jobs` 限制并行改正任务数，不控制其他处理阶段。
 信号索引以 `bin/LSCMM[.exe] --capabilities` 为准。
 
@@ -209,7 +212,7 @@ scheduling and analysis.
 
 - GPS (G), BDS (C) and Galileo (E).
 - Multiple training/evaluation days and system/method combinations.
-- Grid, simple moving average, least-squares collocation, weighted moving average and kriging corrections.
+- Grid, simple moving average, least-squares collocation, and weighted moving average corrections.
 - C++ empirical covariance/variogram computation and Python parameter fitting.
 - Precise-product preparation and station coordinates from manual XYZ, SINEX or SPP.
 - Corrected double-difference residuals and rover ECEF XYZ positions.
@@ -224,7 +227,11 @@ scheduling and analysis.
 | SMA | Simple moving average |
 | LSC | Least-squares collocation |
 | WMA | Weighted moving average |
-| kriging | Kriging |
+| kriging | Kriging (TODO, disabled) |
+
+Kriging corrections and the `fit-variogram` command are disabled. Remove
+`kriging` from older projects, batch scripts, and configurations, or select a
+supported method and regenerate its parameters and tasks.
 
 ## Download and usage
 
@@ -342,7 +349,7 @@ sh lscmm.sh solve \
 ```
 
 The example trains on January 2–3 and evaluates January 4. Training/evaluation
-dates must not overlap. Use `--systems G,C,E --methods LSC,WMA,kriging` for task
+dates must not overlap. Use `--systems G,C,E --methods LSC,WMA` for task
 combinations. The solve option `--jobs` limits concurrent correction tasks, not every pipeline stage.
 Signal indices are defined by `bin/LSCMM[.exe] --capabilities`.
 

@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import sys
 
-from .project import json_text, prepare_project, validate_project, resolve_inputs
+from .project import KRIGING_DISABLED, json_text, prepare_project, validate_project, resolve_inputs
 
 
 def main(argv=None):
@@ -35,7 +35,9 @@ def main(argv=None):
     run.add_argument("--jobs", type=int, default=4)
     run.add_argument("--resume", action="store_true")
     for command in ("fit-ecvf", "fit-variogram"):
-        sub = subs.add_parser(command, help="Fit an existing C++ empirical table, without recomputing pairs")
+        help_text = ("TODO: disabled while kriging is being validated" if command == "fit-variogram"
+                     else "Fit an existing C++ empirical covariance table")
+        sub = subs.add_parser(command, help=help_text)
         sub.add_argument("file")
         sub.add_argument("--statistics", required=command == "fit-variogram")
         sub.add_argument("--output", required=True)
@@ -86,10 +88,12 @@ def main(argv=None):
                 stream.write(json_text(template))
             print(f"Template written: {Path(args.project).resolve()}\nSet dates, then use model --resolve-inputs for C++ SDR/ECVF and Python fitting.")
             return 0
-        if args.command in {"fit-ecvf", "fit-variogram"}:
+        if args.command == "fit-variogram":
+            raise ValueError(KRIGING_DISABLED)
+        if args.command == "fit-ecvf":
             from .fitting import fit_empirical
             result = fit_empirical(args.file, args.statistics or Path(args.file).with_suffix(".stats.json"),
-                args.output, model=args.model, kind="covariance" if args.command == "fit-ecvf" else "variogram",
+                args.output, model=args.model, kind="covariance",
                 options={"plot": not args.no_plot, "max_normalized_rmse": args.max_normalized_rmse,
                          "min_pairs_per_bin": args.min_pairs_per_bin})
             print("Fitted: " + str(Path(args.output).resolve() / "fit.json"))

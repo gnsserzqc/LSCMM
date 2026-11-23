@@ -37,10 +37,13 @@ class ExecutionTests(ExecutionFixture, unittest.TestCase):
         values, root, outputs = describe_task(path)
         self.assertEqual(outputs[0].relative_to(root).parts[:4], ("GPS", "LSC_Markov", "0.05000", "0.02"))
         for method, expected in (("SMA", ("GPS", "SMA", "0.02")),
-                                 ("Grid", ("GPS", "Grid")), ("kriging", ("GPS", "kriging"))):
+                                 ("Grid", ("GPS", "Grid"))):
             path.write_text(text.replace("method = LSC", "method = " + method))
             _, root, outputs = describe_task(path)
             self.assertEqual(outputs[0].relative_to(root).parts[:-1], expected)
+        path.write_text(text.replace("method = LSC", "method = kriging"))
+        with self.assertRaisesRegex(ValueError, "Kriging is disabled"):
+            describe_task(path)
 
     def test_input_fingerprint_tracks_contents_and_directory_members(self):
         task = self.plan["tasks"][0]

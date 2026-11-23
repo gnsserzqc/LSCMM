@@ -100,14 +100,11 @@ class ModelingTests(unittest.TestCase):
         self.assertTrue(all("/samples" in t.replace("\\", "/") for t in texts))
         self.assertEqual(self.path.read_bytes(), source_bytes)
 
-    def test_kriging_parameters_are_fitted_from_cpp_variogram(self):
+    def test_kriging_project_is_rejected_before_modeling(self):
         self.data["parameters"][0]["method"] = "kriging"
-        summary = json.loads(self.build().read_text())
-        effective = json.loads((Path(summary["correction_run"]) / "effective_config.json").read_text())
-        row = effective["parameters"][0]
-        self.assertGreater(row["SemiVarC"], 0)
-        self.assertAlmostEqual(row["SemiVara"], 0.07, places=5)
-        self.assertEqual(row["parameter_source"], "fitted")
+        with self.assertRaisesRegex(ProjectError, "Kriging is disabled"):
+            self.build()
+        self.assertFalse(self.calls)
 
     def test_bad_fit_stops_without_correction_plan(self):
         self.bad_covariance = True

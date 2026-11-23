@@ -24,7 +24,8 @@ def add_solve_parser(subparsers):
         parser.add_argument("--" + name, type=csv_values, required=True, metavar="YYYY-MM-DD,...")
     parser.add_argument("--systems", type=csv_values, default=["G"])
     parser.add_argument("--frequency", type=int, default=0, help="Backend signal index")
-    parser.add_argument("--methods", type=csv_values, default=["LSC"])
+    parser.add_argument("--methods", type=csv_values, default=["LSC"],
+                        help="Comma-separated methods: Grid, SMA, LSC, WMA")
     parser.add_argument("--output", default="./output")
     parser.add_argument("--product-dir", default="./product")
     parser.add_argument("--backend", help="Path to the C++ LSCMM executable")
@@ -45,13 +46,15 @@ def add_solve_parser(subparsers):
 
 def make_project(args):
     """Resolve paths before moving the configuration beneath the output root."""
-    from .project import METHODS
+    from .project import KRIGING_DISABLED, METHODS
     if not 1 <= args.jobs <= 64 or args.frequency < 0:
         raise ValueError("jobs must be in [1, 64]; frequency must be nonnegative")
     if any(system not in {"G", "C", "E"} for system in args.systems):
         raise ValueError("Systems must be G, C or E")
+    if any(method.lower() == "kriging" for method in args.methods):
+        raise ValueError(KRIGING_DISABLED)
     if any(method not in METHODS for method in args.methods):
-        raise ValueError("Methods must be Grid, SMA, LSC, WMA or kriging")
+        raise ValueError("Methods must be Grid, SMA, LSC, or WMA")
     training = [date.fromisoformat(value).isoformat() for value in args.map_dates]
     evaluation = [date.fromisoformat(value).isoformat() for value in args.evaluation_dates]
     if set(training) & set(evaluation):
@@ -89,7 +92,7 @@ def make_project(args):
             "parameters": [{"baseline": name, "system": system, "frequency": args.frequency,
                             "method": method, "ranges_rad": args.ranges,
                             "covariance_function": args.covariance_function,
-                            "auto_fit": method in {"LSC", "WMA", "kriging"}}
+                            "auto_fit": method in {"LSC", "WMA"}}
                            for system, method in product(args.systems, args.methods)]}
 
 

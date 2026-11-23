@@ -66,6 +66,10 @@ void ProcessBase::getConfset(const std::string& conffile) {
 
         const std::string mode = mgut::lowerCase(cr.getValue("mode"));
         bool useMultipath = (mode == "ecvf") ? true : mode.find("rem") != std::string::npos;
+        if (useMultipath && cr.ifExist("method") &&
+            mgut::lowerCase(cr.getValue("method")) == "kriging") {
+            throw std::invalid_argument("Kriging is disabled (TODO); use Grid, SMA, LSC, or WMA.");
+        }
 
         // Antenna file
         antFile = cr.getValue("antFile");

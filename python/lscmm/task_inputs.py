@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 
 from .products import checksum
-from .project import ProjectError, SYSTEM_FOLDERS
+from .project import KRIGING_DISABLED, ProjectError, SYSTEM_FOLDERS
 
 
 def read_configuration(path):
@@ -38,6 +38,8 @@ def describe_task(configuration):
     folder = root / SYSTEM_FOLDERS[values["sys"]]
     if mode != "sdr":
         method = values["method"]
+        if method.lower() == "kriging":
+            raise ProjectError(KRIGING_DISABLED)
         folder /= method + ("_" + values["cvfunc"] if method in {"LSC", "WMA"} else "")
         keys = ["d0s", "ranges"] if method in {"LSC", "WMA"} else ["ranges"] if method == "SMA" else []
         for key in keys:

@@ -208,7 +208,7 @@ public:
         return sum / np;
     }
 
-    // Kriging method
+    // TODO: Validate ordinary kriging before re-enabling it in the CLI.
     double compKriging(double az, double el, const vector<Array3D>& points) {
         int np = points.size();
 

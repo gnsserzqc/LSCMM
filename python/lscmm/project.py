@@ -14,7 +14,8 @@ import re
 from .output_names import create_directory, run_label
 
 SYSTEM_FOLDERS = {"G": "GPS", "C": "BDS", "E": "GAL"}
-METHODS = {"Grid", "SMA", "LSC", "WMA", "kriging"}
+METHODS = {"Grid", "SMA", "LSC", "WMA"}
+KRIGING_DISABLED = "Kriging is disabled (TODO); use Grid, SMA, LSC, or WMA."
 SHORT_NAME = re.compile(r"^([a-z0-9]{4})(\d{3})([a-z0-9])\.(\d{2})o$", re.I)
 
 
@@ -236,6 +237,8 @@ def validate_project(path, *, product_dir=None, cwd=None, allow_unresolved_input
     for row in nonempty_list(data.get("parameters"), "parameters"):
         mapping(row, "parameter row")
         key = tuple(row.get(k) for k in ("baseline", "system", "frequency", "method"))
+        if str(key[3]).lower() == "kriging":
+            raise ProjectError(KRIGING_DISABLED)
         if (key[0] not in {b["name"] for b in baselines} or key[1] not in systems or
                 type(key[2]) is not int or key[2] not in frequencies or key[3] not in METHODS):
             raise ProjectError(f"Invalid parameter row: {key}")
@@ -246,17 +249,14 @@ def validate_project(path, *, product_dir=None, cwd=None, allow_unresolved_input
         automatic = row.get("auto_fit", False)
         if type(automatic) is not bool:
             raise ProjectError("parameters.auto_fit must be boolean")
-        if automatic and row["method"] not in {"LSC", "WMA", "kriging"}:
-            raise ProjectError("Only LSC/WMA/kriging have automatic fit parameters")
+        if automatic and row["method"] not in {"LSC", "WMA"}:
+            raise ProjectError("Only LSC and WMA have automatic fit parameters")
         if row["method"] in {"LSC", "WMA"}:
             if not automatic:
                 row["c0"] = number(row.get("c0"), "c0")
                 row["d0"] = number(row.get("d0"), "d0")
             if row.get("covariance_function", "Markov") not in {"Gauss", "Markov", "Hirvonen"}:
                 raise ProjectError("Unsupported covariance function")
-        elif row["method"] == "kriging" and not automatic:
-            for key_name in ("SemiVarC0", "SemiVarC", "SemiVara"):
-                row[key_name] = number(row.get(key_name), key_name, key_name == "SemiVarC0")
     backend = mapping(data.get("backend", {}), "backend")
     for key_name in ("sp3_dir", "ant_file"):
         if not backend.get(key_name) and not allow_unresolved_inputs:
